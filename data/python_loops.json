@@ -1,0 +1,272 @@
+{
+  "lesson_id": "python_for_loops_01",
+  "title": "Python for Loops",
+  "objective": "Understand how a for loop repeats instructions",
+  "level": "beginner",
+  "prerequisites": [
+    "print()",
+    "variables",
+    "basic values"
+  ],
+  "beats": [
+    {
+      "beat_id": "intro",
+      "phase": "introduction",
+      "speech_text": "Welcome! In this lesson, we are going to learn about for loops in Python. A loop lets you repeat an instruction many times without writing it again and again. By the end, you will understand how a for loop works and be able to write one yourself.",
+      "visual_actions": [
+        {
+          "type": "show_title",
+          "text": "Python for Loops"
+        },
+        {
+          "type": "show_explanation",
+          "text": "A for loop repeats a block of code a specific number of times. Instead of writing print() five times, you write it once inside a loop."
+        }
+      ],
+      "next_step": "explanation"
+    },
+    {
+      "beat_id": "explanation",
+      "phase": "explanation",
+      "speech_text": "Think of a for loop like a teacher handing out exam papers to five students. The teacher does the same action — handing out a paper — five times, once for each student. In Python, the for loop does the same thing: it takes a list of items and performs an action for each one.",
+      "visual_actions": [
+        {
+          "type": "show_title",
+          "text": "How a for loop works"
+        },
+        {
+          "type": "show_explanation",
+          "text": "The for loop takes each item from a sequence, one at a time, and runs the indented code below it."
+        }
+      ],
+      "next_step": "demonstration"
+    },
+    {
+      "beat_id": "demo_1",
+      "phase": "demonstration",
+      "speech_text": "Let us look at a simple example. Here we use range(5). This tells Python to produce five numbers, starting from zero. Watch what happens when we print each number.",
+      "visual_actions": [
+        {
+          "type": "show_code",
+          "language": "python",
+          "code": "for number in range(5):\n    print(number)"
+        },
+        {
+          "type": "highlight_line",
+          "line": 1
+        },
+        {
+          "type": "show_output",
+          "text": "0\n1\n2\n3\n4"
+        }
+      ],
+      "next_step": "understanding_check"
+    },
+    {
+      "beat_id": "check_1",
+      "phase": "understanding_check",
+      "speech_text": "Quick check: how many times did the loop print a number? Think about it, then answer.",
+      "visual_actions": [
+        {
+          "type": "show_title",
+          "text": "Quick Check"
+        },
+        {
+          "type": "show_explanation",
+          "text": "How many times did the loop print a number?"
+        }
+      ],
+      "expected_answer": "5",
+      "next_step": "exercise"
+    },
+    {
+      "beat_id": "exercise_1",
+      "phase": "exercise",
+      "speech_text": "Now it is your turn. Write a for loop that prints the numbers 0 to 2. Use range(). Type your answer in the box below.",
+      "visual_actions": [
+        {
+          "type": "show_exercise",
+          "text": "Write a for loop that prints the numbers 0, 1, and 2 using range()."
+        }
+      ],
+      "exercise_id": "ex_1",
+      "next_step": "evaluation"
+    },
+    {
+      "beat_id": "summary",
+      "phase": "review",
+      "speech_text": "Great work today. You learned that a for loop repeats instructions, that range(5) produces five numbers starting from zero, and that you can use a loop to avoid repeating yourself. Next time, we will look at while loops.",
+      "visual_actions": [
+        {
+          "type": "show_summary",
+          "text": "You learned:\n• A for loop repeats instructions\n• range(5) produces 0, 1, 2, 3, 4\n• Loops save you from writing the same code many times"
+        }
+      ],
+      "next_step": "next_lesson"
+    }
+  ],
+  "examples": [
+    {
+      "example_id": "ex_basic",
+      "title": "Print numbers 0 to 4",
+      "code": "for number in range(5):\n    print(number)",
+      "output": "0\n1\n2\n3\n4",
+      "explanation": "range(5) produces five numbers starting from 0."
+    },
+    {
+      "example_id": "ex_strings",
+      "title": "Loop through a list of names",
+      "code": "names = [\"Ada\", \"Bola\", \"Chi\"]\nfor name in names:\n    print(name)",
+      "output": "Ada\nBola\nChi",
+      "explanation": "The loop takes each name from the list and prints it."
+    },
+    {
+      "example_id": "ex_range_start",
+      "title": "range with a start value",
+      "code": "for number in range(1, 4):\n    print(number)",
+      "output": "1\n2\n3",
+      "explanation": "range(1, 4) starts at 1 and stops before 4."
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "range_off_by_one",
+      "trigger_phrases": [
+        "range(5) goes from 1 to 5",
+        "range(5) prints 1 to 5",
+        "range(5) gives 1, 2, 3, 4, 5",
+        "range starts at 1",
+        "why does range(5) stop at 4"
+      ],
+      "student_thought": "I thought range(5) would print numbers from 1 to 5.",
+      "correction_speech": "Not quite! Python starts counting from zero, and range stops before reaching its ending number. Let me show you.",
+      "correction_actions": [
+        {
+          "type": "show_code",
+          "language": "python",
+          "code": "for number in range(5):\n    print(number)"
+        },
+        {
+          "type": "highlight_line",
+          "line": 1
+        },
+        {
+          "type": "show_output",
+          "text": "0\n1\n2\n3\n4"
+        }
+      ],
+      "follow_up_speech": "Now, what do you think range(3) will produce?",
+      "follow_up_actions": [
+        {
+          "type": "show_explanation",
+          "text": "Try it in your head: range(3) starts at 0 and stops before 3."
+        }
+      ],
+      "follow_up_answer": "0, 1, 2",
+      "memory_note": "Student confused range(5) with values 1 to 5. Needs reinforcement on zero-based counting and exclusive upper bound."
+    },
+    {
+      "misconception_id": "missing_colon",
+      "trigger_phrases": [
+        "syntax error",
+        "invalid syntax",
+        "missing colon",
+        "forgot the colon"
+      ],
+      "student_thought": "My code has a syntax error and I don't know why.",
+      "correction_speech": "A for loop line must end with a colon. The colon tells Python that the indented code below belongs to the loop.",
+      "correction_actions": [
+        {
+          "type": "show_code",
+          "language": "python",
+          "code": "for number in range(5)\n    print(number)"
+        },
+        {
+          "type": "highlight_line",
+          "line": 1
+        },
+        {
+          "type": "show_explanation",
+          "text": "Line 1 is missing the colon at the end. It should be: for number in range(5):"
+        }
+      ],
+      "follow_up_speech": "Add the colon and run it again. Do you see the difference?",
+      "follow_up_actions": [],
+      "follow_up_answer": "Yes, it runs now.",
+      "memory_note": "Student forgot the colon after the for statement."
+    },
+    {
+      "misconception_id": "indentation_error",
+      "trigger_phrases": [
+        "indentation error",
+        "unexpected indent",
+        "expected an indented block"
+      ],
+      "student_thought": "My code has an indentation error.",
+      "correction_speech": "The code inside a for loop must be indented. Python uses indentation to know which lines belong inside the loop.",
+      "correction_actions": [
+        {
+          "type": "show_code",
+          "language": "python",
+          "code": "for number in range(5):\nprint(number)"
+        },
+        {
+          "type": "highlight_line",
+          "line": 2
+        },
+        {
+          "type": "show_explanation",
+          "text": "Line 2 needs four spaces before print(number)."
+        }
+      ],
+      "follow_up_speech": "Indent line 2 with four spaces and try again.",
+      "follow_up_actions": [],
+      "follow_up_answer": "It works now.",
+      "memory_note": "Student did not indent the loop body."
+    }
+  ],
+  "exercises": [
+    {
+      "exercise_id": "ex_1",
+      "prompt": "Write a for loop that prints the numbers 0, 1, and 2 using range().",
+      "expected_answer": "for number in range(3):\n    print(number)",
+      "rubric": [
+        "Uses a for loop",
+        "Uses range(3) or range(0, 3)",
+        "Prints the loop variable inside the loop (indented or same-line)",
+        "Extra harmless output is allowed if core output is present"
+      ],
+      "hints": [
+        "Start with: for number in range(3):",
+        "Remember to indent the print statement by four spaces.",
+        "The full answer is: for number in range(3): then print(number) on the next line, indented."
+      ],
+      "model_answer_speech": "Here is one correct answer: for number in range(3): then on the next line, indented, print(number). This prints 0, 1, and 2."
+    },
+    {
+      "exercise_id": "ex_2",
+      "prompt": "Write a for loop that prints each name in this list: names = [\"Ada\", \"Bola\", \"Chi\"]",
+      "expected_answer": "for name in names:\n    print(name)",
+      "rubric": [
+        "Uses a for loop",
+        "Loops over the names list",
+        "Prints the loop variable",
+        "Indents the print statement"
+      ],
+      "hints": [
+        "Start with: for name in names:",
+        "Remember to indent the print statement.",
+        "The full answer is: for name in names: then print(name) on the next line, indented."
+      ],
+      "model_answer_speech": "Here is one correct answer: for name in names: then on the next line, indented, print(name). This prints Ada, Bola, and Chi, each on its own line."
+    }
+  ],
+  "hints": {
+    "general": [
+      "Read the error message carefully — it usually tells you the line number.",
+      "Check that your for line ends with a colon.",
+      "Check that the code inside the loop is indented.",
+      "Try saying the loop out loud: 'for each number in range of five, print the number'."
+    ]
+  }
+}

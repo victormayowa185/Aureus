@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aureus — AI Programming Teacher</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23ffffff'/%3E%3Cpath d='M22 78 L41 28 C43 22 49 22 51 28 L66 70 C68 76 76 76 76 69 L76 47' fill='none' stroke='%237c3aed' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M22 78 C26 60 44 61 55 56 C65 51 76 41 76 49 L76 71' fill='none' stroke='%23a78bfa' stroke-width='10.5' stroke-linecap='round'/%3E%3Ccircle cx='76' cy='27' r='7.5' fill='%238b5cf6'/%3E%3C/svg%3E">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ========================================== -->
+  <!-- VIEW 1: WELCOME (HERO SECTION)             -->
+  <!-- ========================================== -->
+  <section id="welcome-view" class="view active">
+    <div class="hero-container">
+
+      <!-- LOGO -->
+      <div class="hero-logo">
+        <svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Aureus Logo">
+          <defs>
+            <linearGradient id="aureusPrimary" x1="15" y1="20" x2="65" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="50%" stop-color="#7c3aed" />
+              <stop offset="100%" stop-color="#5b21b6" />
+            </linearGradient>
+            <linearGradient id="aureusLavender" x1="20" y1="65" x2="82" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7c3aed" />
+              <stop offset="55%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#ddd6fe" />
+            </linearGradient>
+            <radialGradient id="aureusDot" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ede9fe" />
+              <stop offset="55%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </radialGradient>
+          </defs>
+          <path d="M22 78 L41 28 C43 22 49 22 51 28 L66 70 C68 76 76 76 76 69 L76 47" stroke="url(#aureusPrimary)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M22 78 C26 60 44 61 55 56 C65 51 76 41 76 49 L76 71" stroke="url(#aureusLavender)" stroke-width="10.5" stroke-linecap="round" />
+          <circle cx="76" cy="27" r="7.5" fill="url(#aureusDot)" />
+        </svg>
+      </div>
+
+      <h1 class="hero-title">
+        Learn Python with <br />
+        <span class="accent-text">Aureus</span> <br />
+        Your AI Programming Teacher
+      </h1>
+      
+      <p class="hero-subtitle">
+        Master programming through spoken explanations, a live visual whiteboard,
+        and interactive code exercises—built for students like you.
+      </p>
+
+      <form id="welcome-form" class="hero-input-group">
+        <div class="hero-name-field">
+          <label for="student-name" class="hero-input-label">Your name <span>(required)</span></label>
+          <input type="text" id="student-name" name="student-name" class="hero-input" placeholder="Enter your name" autocomplete="name" maxlength="80" aria-invalid="false" required />
+        </div>
+        <button id="start-journey-btn" class="hero-btn" type="submit">Continue to your dashboard</button>
+        <p id="student-name-error" class="hero-input-feedback" role="status" hidden>Please enter your name before starting.</p>
+      </form>
+      <p class="local-storage-note">Progress stays in this browser and device under the name you enter. Names are not secure accounts.</p>
+    </div>
+  </section>
+
+  <section id="dashboard-view" class="view">
+    <header class="dashboard-header">
+      <a class="dashboard-brand" href="#dashboard-view" aria-label="Aureus dashboard">Aureus</a>
+      <p id="dashboard-welcome" class="dashboard-welcome"></p>
+      <button id="change-student-btn" class="send-btn secondary" type="button">Change student</button>
+    </header>
+    <main class="dashboard-main">
+      <section id="resume-session-card" class="dashboard-resume" hidden>
+        <div>
+          <h1>Continue where you left off</h1>
+          <p id="resume-session-description">Your saved lesson is ready.</p>
+        </div>
+        <button id="continue-session-btn" class="hero-btn" type="button">Resume lesson</button>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="dashboard-title">
+        <h1 id="dashboard-title" class="dashboard-title">What would you like to work on?</h1>
+        <div class="dashboard-grid">
+          <article class="dashboard-card">
+            <h2>Take a lesson</h2>
+            <p>Learn a Python topic with Aureus, examples, questions, and a coding exercise.</p>
+            <label for="lesson-topic">Choose a lesson</label>
+            <select id="lesson-topic" name="lesson-topic" class="hero-lesson-select" aria-describedby="lesson-objective" aria-invalid="false" required>
+              <option value="" disabled selected>Choose a Python lesson...</option>
+            </select>
+            <p id="lesson-objective" class="hero-lesson-objective">Choose a lesson to see what you will learn.</p>
+            <button id="start-lesson-btn" class="hero-btn" type="button">Start lesson</button>
+          </article>
+          <article class="dashboard-card">
+            <h2>Practice coding</h2>
+            <p>Try guided challenges or describe a problem of your own.</p>
+            <button id="open-practice-btn" class="hero-btn" type="button">Open practice</button>
+          </article>
+          <article class="dashboard-card">
+            <h2>Study my materials</h2>
+            <p>Turn your notes or supported text files into short, focused lessons.</p>
+            <button id="open-materials-btn" class="hero-btn" type="button">Use my materials</button>
+          </article>
+          <article class="dashboard-card">
+            <h2>My progress</h2>
+            <p>Review saved lesson scores, feedback, and practice results on this device.</p>
+            <button id="open-progress-btn" class="hero-btn" type="button">View progress</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="voice-settings-title">
+        <div class="dashboard-card voice-settings-card">
+          <div>
+            <h2 id="voice-settings-title">Teacher voice</h2>
+            <p>Choose how Aureus sounds. These settings are saved for this student on this device.</p>
+          </div>
+          <div class="voice-settings-grid">
+            <div class="voice-setting-field">
+              <label for="teacher-voice-select">Voice</label>
+              <select id="teacher-voice-select" name="teacher-voice" aria-describedby="teacher-voice-help">
+                <option value="">Automatic voice selection</option>
+              </select>
+              <p id="teacher-voice-help" class="form-help">Automatic prefers Nigerian English, then British English, then the browser default.</p>
+            </div>
+            <div class="voice-setting-field">
+              <label for="teacher-voice-rate">Speaking speed <output id="teacher-voice-rate-value" for="teacher-voice-rate">0.95×</output></label>
+              <input id="teacher-voice-rate" name="teacher-voice-rate" type="range" min="0.7" max="1.3" step="0.05" value="0.95">
+            </div>
+            <div class="voice-setting-field">
+              <label for="teacher-voice-pitch">Pitch <output id="teacher-voice-pitch-value" for="teacher-voice-pitch">1.0</output></label>
+              <input id="teacher-voice-pitch" name="teacher-voice-pitch" type="range" min="0.5" max="2" step="0.1" value="1">
+            </div>
+            <div class="voice-preview-field">
+              <button id="preview-teacher-voice-btn" class="send-btn secondary" type="button">Preview voice</button>
+            </div>
+          </div>
+          <p id="voice-settings-status" class="form-help" role="status" aria-live="polite">Voice preferences save automatically.</p>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="curriculum-title">
+        <h2 id="curriculum-title">Python learning paths</h2>
+        <div id="curriculum-paths" class="curriculum-paths"></div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="dashboard-history-title">
+        <h2 id="dashboard-history-title">Recent activity</h2>
+        <p id="dashboard-history-empty">Your saved results and practice attempts will appear here.</p>
+        <ul id="dashboard-history-list" class="dashboard-history-list"></ul>
+      </section>
+      <p class="local-storage-note">Your progress is stored in this browser and device. Student names are not secure accounts.</p>
+    </main>
+  </section>
+
+  <section id="practice-view" class="view">
+    <header class="feature-header">
+      <button class="send-btn secondary" type="button" data-dashboard-return>Back to dashboard</button>
+      <h1>Practice coding</h1>
+    </header>
+    <main class="feature-main">
+      <section class="feature-card" aria-labelledby="guided-practice-title">
+        <h2 id="guided-practice-title">Guided practice</h2>
+        <p>Choose a difficulty and a prepared Python challenge. Aureus reviews submitted code but does not run it.</p>
+        <div class="feature-form">
+          <label for="guided-difficulty">Difficulty</label>
+          <select id="guided-difficulty" name="guided-difficulty">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+          <label for="guided-task">Challenge</label>
+          <select id="guided-task" name="guided-task"></select>
+          <button id="start-guided-practice-btn" class="hero-btn" type="button">Start guided challenge</button>
+        </div>
+      </section>
+      <section class="feature-card" aria-labelledby="custom-practice-title">
+        <h2 id="custom-practice-title">Solve my own problem</h2>
+        <p>Describe what you want to build. Aureus will clarify the requirements and prepare a task; the answer stays hidden until you request it.</p>
+        <label for="custom-problem">Describe your programming problem</label>
+        <textarea id="custom-problem" name="custom-problem" maxlength="1200" rows="5" aria-describedby="custom-problem-help" aria-invalid="false" required></textarea>
+        <p id="custom-problem-error" class="field-error" role="alert" hidden></p>
+        <p id="custom-problem-help" class="form-help">Keep it under 1,200 characters. Your description is sent to Adaption to generate the task.</p>
+        <button id="create-custom-practice-btn" class="hero-btn" type="button">Create my task</button>
+        <p id="practice-status" class="status-text" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </section>
+
+  <section id="materials-view" class="view">
+    <header class="feature-header">
+      <button class="send-btn secondary" type="button" data-dashboard-return>Back to dashboard</button>
+      <h1>Study my materials</h1>
+    </header>
+    <main class="feature-main">
+      <section id="materials-form-card" class="feature-card" aria-labelledby="materials-form-title">
+        <h2 id="materials-form-title">Create a lesson from your notes</h2>
+        <p>Paste notes or upload a text, Markdown, or CSV file. Text is sent to Adaption for lesson generation and is not used to retrain the AI. PDF and Word extraction are not supported yet; paste relevant text from those files instead.</p>
+        <label for="materials-file">Upload learning material</label>
+        <input id="materials-file" name="materials-file" type="file" accept=".txt,.md,.csv,text/plain,text/markdown,text/csv" aria-describedby="materials-file-help">
+        <p id="materials-file-help" class="form-help">Maximum file size: 200 KB. Material text is limited to 20,000 characters.</p>
+        <label for="materials-text">Or paste your learning notes</label>
+        <textarea id="materials-text" name="materials-text" maxlength="20000" rows="9" aria-describedby="materials-file-help materials-status" aria-invalid="false"></textarea>
+        <p id="materials-text-error" class="field-error" role="alert" hidden></p>
+        <button id="generate-material-lesson-btn" class="hero-btn" type="button">Analyze and create lesson sections</button>
+        <p id="materials-status" class="status-text" role="status" aria-live="polite"></p>
+      </section>
+      <section id="generated-sections" class="feature-card generated-sections" hidden aria-labelledby="generated-sections-title">
+        <h2 id="generated-sections-title">Choose a lesson section</h2>
+        <div id="generated-section-list" class="generated-section-list"></div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- VIEW 2: CLASSROOM                          -->
+  <!-- ========================================== -->
+  <section id="classroom-view" class="view">
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-left">
+        
+        <!-- TOP BAR LOGO -->
+        <svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Aureus Logo">
+          <defs>
+            <linearGradient id="aureusPrimaryTop" x1="15" y1="20" x2="65" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="50%" stop-color="#7c3aed" />
+              <stop offset="100%" stop-color="#5b21b6" />
+            </linearGradient>
+            <linearGradient id="aureusLavenderTop" x1="20" y1="65" x2="82" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7c3aed" />
+              <stop offset="55%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#ddd6fe" />
+            </linearGradient>
+            <radialGradient id="aureusDotTop" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ede9fe" />
+              <stop offset="55%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </radialGradient>
+          </defs>
+          <path d="M22 78 L41 28 C43 22 49 22 51 28 L66 70 C68 76 76 76 76 69 L76 47" stroke="url(#aureusPrimaryTop)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M22 78 C26 60 44 61 55 56 C65 51 76 41 76 49 L76 71" stroke="url(#aureusLavenderTop)" stroke-width="10.5" stroke-linecap="round" />
+          <circle cx="76" cy="27" r="7.5" fill="url(#aureusDotTop)" />
+        </svg>
+
+        <span class="lesson-label" id="lesson-title">Choose a lesson</span>
+      </div>
+
+      <!-- VOICE INDICATOR -->
+      <div class="top-center">
+        <div id="voice-indicator" class="idle" title="AI Status">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <span class="teacher-status" id="teacher-status">Ready</span>
+        <span class="progress-label" id="progress-label">Not started</span>
+        <button id="classroom-dashboard-btn" class="send-btn secondary" type="button">Dashboard</button>
+      </div>
+    </header>
+
+    <!-- MAIN CLASSROOM LAYOUT -->
+    <main class="classroom">
+
+      <!-- TEACHING CANVAS (Now White Board) -->
+      <section class="teaching-canvas" id="teaching-canvas">
+        <div class="canvas-placeholder">
+          <h1 class="canvas-title" id="canvas-title">Welcome to your Python lesson</h1>
+          <p class="canvas-explanation" id="canvas-explanation">
+            Aureus will explain concepts, show code, and answer your questions.
+          </p>
+        </div>
+      </section>
+
+      <!-- INTERACTION AREA -->
+      <section class="interaction-area" id="interaction-panel">
+
+        <!-- Text Mode (Default) -->
+        <div class="text-mode-container" id="text-mode-container">
+          <input type="text" class="question-input" id="question-input" placeholder="Type your answer or ask a question..." aria-label="Type your answer or ask a question" maxlength="1200" autocomplete="off" />
+          <button class="send-btn" id="send-btn" type="button">Send</button>
+        </div>
+
+        <!-- Code Mode (Hidden by default) -->
+        <div class="code-mode-container" id="code-mode-container" style="display: none;">
+          <div class="ide-header">
+            <div class="ide-dots">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <span class="ide-title">main.py</span>
+            <label class="copilot-toggle"><input id="live-coach-toggle" type="checkbox" name="live-coach"> Live coding coach</label>
+          </div>
+
+          <div class="ide-body">
+            <div class="line-numbers" id="line-numbers">1</div>
+            <textarea id="code-editor" class="code-editor" placeholder="Write your Python code here..." aria-label="Python code editor (maximum 8,000 characters)" maxlength="8000" spellcheck="false" wrap="off"></textarea>
+          </div>
+
+          <div class="code-actions">
+            <div class="code-question-wrap">
+              <input type="text" id="code-question-input" class="question-input" placeholder="Ask a question without submitting code..." aria-label="Ask Aureus a question about your code" maxlength="1200" />
+              <button id="send-code-question-btn" class="send-btn secondary">Send Question</button>
+            </div>
+            <button id="submit-code-btn" class="send-btn">Submit Code</button>
+          </div>
+          <p id="live-coach-feedback" class="live-coach-feedback" role="status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="activity-controls" id="activity-controls" hidden>
+          <button class="send-btn secondary" id="show-correction-btn" type="button" hidden>Show correction answer</button>
+          <button class="send-btn secondary" id="skip-activity-btn" type="button" hidden>Skip this activity</button>
+        </div>
+
+        <p class="status-text" id="status-text" role="status" aria-live="polite">Aureus is ready.</p>
+        <div class="connection-error" id="connection-error" role="alert" hidden>
+          <p id="connection-error-message"></p>
+          <button class="send-btn secondary" id="retry-request-btn" type="button">Retry</button>
+        </div>
+        <p class="session-recovery-note">Progress is saved only in this browser and device under the name you enter. Names are not secure accounts.</p>
+      </section>
+
+    </main>
+
+    <!-- FIXED BOTTOM CONTROLS -->
+    <div class="bottom-controls">
+      <button class="control-btn interrupt-btn" id="pause-btn" type="button">⏸ Pause</button>
+      <button class="control-btn resume-btn" id="resume-btn" type="button" hidden>▶ Resume</button>
+
+      <!-- Main Mic Button Centered -->
+      <button class="mic-btn-large" id="mic-btn" type="button" aria-label="Speak your answer or question">
+        🎤 Speak
+      </button>
+
+      <button class="control-btn results-btn" id="view-results-btn" type="button">View Results →</button>
+    </div>
+
+  </section>
+
+  <!-- ========================================== -->
+  <!-- VIEW 3: RESULTS                            -->
+  <!-- ========================================== -->
+  <section id="results-view" class="view">
+    <div class="results-container">
+      <h1 id="results-heading" class="canvas-title" style="color: var(--text-dark); margin-bottom: 20px;">Lesson Assessment</h1>
+      <p class="canvas-explanation" style="color: var(--text-mid); margin-bottom: 30px;">Scores and feedback are based on the answers and code you submitted.</p>
+
+      <div class="result-card">
+        <h3>Assessment</h3>
+        <p id="results-lesson-summary">You completed your Python lesson.</p>
+        <p id="results-score" class="results-score" aria-live="polite">No assessment yet.</p>
+        <ul id="results-categories" class="results-categories"></ul>
+        <div id="results-feedback" class="results-feedback"></div>
+        <p class="assessment-limit-note">Code is reviewed by AI from the code you submit; Aureus does not run your program.</p>
+      </div>
+
+      <div class="result-card" id="results-history" hidden>
+        <h3>Previous lesson results</h3>
+        <ul id="results-history-list" class="results-history-list"></ul>
+      </div>
+
+      <button id="restart-btn" class="hero-btn" style="margin-top: 30px;">Back to dashboard</button>
+    </div>
+  </section>
+
+  <!-- SCRIPT -->
+  <script src="data/python_topics.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
