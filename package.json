@@ -1,0 +1,26 @@
+{
+  "name": "build54",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --check app.js && node --check api/teach.js && node --check api/material-jobs.js && node --check api/material-job-consumer.js && node --test test/material-blob-auth.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/victormayowa185/Aureus.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/victormayowa185/Aureus/issues"
+  },
+  "homepage": "https://github.com/victormayowa185/Aureus#readme",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "@vercel/oidc": "^3.8.10",
+    "@vercel/queue": "^0.12.0"
+  }
+}

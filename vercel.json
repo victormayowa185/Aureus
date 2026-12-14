@@ -3,7 +3,13 @@
   "cleanUrls": true,
   "functions": {
     "api/teach.js": {
-      "maxDuration": 200  
+      "maxDuration": 20
+    },
+    "api/material-job-consumer.js": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "aureus-material-lessons" }
+      ],
+      "maxDuration": 200
     }
   }
 }

@@ -740,20 +740,94 @@ function isGeneratedLessonResponse(data) {
         }));
 }
 
+function getMaterialsJobStorageKey() {
+    const profileKey = activeProfile && activeProfile.normalizedName
+        ? encodeURIComponent(activeProfile.normalizedName)
+        : "anonymous";
+    return "aureus-material-job-v1:" + profileKey;
+}
+
+function loadMaterialsJob() {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(getMaterialsJobStorageKey()) || "null");
+        if (!saved || typeof saved.submissionId !== "string" ||
+            !/^[a-zA-Z0-9-]{20,80}$/.test(saved.submissionId)) return null;
+        if (saved.jobId !== undefined &&
+            (typeof saved.jobId !== "string" || !/^[a-zA-Z0-9-]{20,80}$/.test(saved.jobId))) return null;
+        return {
+            submissionId: saved.submissionId,
+            jobId: saved.jobId || "",
+            startedAt: Number.isFinite(saved.startedAt) ? saved.startedAt : Date.now()
+        };
+    } catch (error) {
+        console.error("Aureus could not restore material job status", { errorName: error && error.name });
+        return null;
+    }
+}
+
+function saveMaterialsJob(job) {
+    materialsActiveJob = job;
+    try {
+        sessionStorage.setItem(getMaterialsJobStorageKey(), JSON.stringify(job));
+        return true;
+    } catch (error) {
+        console.error("Aureus could not save material job status", { errorName: error && error.name });
+        return false;
+    }
+}
+
+function clearMaterialsJob() {
+    materialsActiveJob = null;
+    try {
+        sessionStorage.removeItem(getMaterialsJobStorageKey());
+    } catch (error) {
+        console.error("Aureus could not clear material job status", { errorName: error && error.name });
+    }
+}
+
 function openMaterialsView() {
     generatedSectionData = null;
     lessonGenerationSequence += 1;
     materialsGenerationSequence += 1;
+    materialsJobPollSequence += 1;
+    if (materialsJobPollTimer) {
+        clearTimeout(materialsJobPollTimer);
+        materialsJobPollTimer = null;
+    }
     const form = document.getElementById("materials-form-card");
     const title = document.querySelector("#materials-view .feature-header h1");
+    const button = document.getElementById("generate-material-lesson-btn");
+    const savedJob = materialsActiveJob || loadMaterialsJob();
+    materialsActiveJob = savedJob;
     if (form) form.hidden = false;
     if (generatedSectionsEl) generatedSectionsEl.hidden = true;
     if (title) title.textContent = "Study my materials";
-    if (materialsStatusEl) materialsStatusEl.textContent = "";
-    if (materialsTextInput) materialsTextInput.value = "";
+    if (!savedJob) {
+        if (materialsStatusEl) materialsStatusEl.textContent = "";
+        if (materialsTextInput) materialsTextInput.value = "";
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Analyze and create lesson sections";
+        }
+    } else if (savedJob.jobId) {
+        if (materialsStatusEl) materialsStatusEl.textContent = "Resuming status checks for your saved lesson job...";
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Preparing lesson...";
+        }
+    } else {
+        if (materialsStatusEl) materialsStatusEl.textContent = "A submission was started but not confirmed. Add your notes if needed, then retry safely; Aureus will reuse the same job ID.";
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Retry submission safely";
+        }
+    }
     if (materialsTextInput && materialsTextErrorEl) clearFieldError(materialsTextInput, materialsTextErrorEl);
-    if (materialsFileInput) materialsFileInput.value = "";
+    if (!savedJob && materialsFileInput) materialsFileInput.value = "";
     switchView("materials-view");
+    if (savedJob && savedJob.jobId) {
+        pollMaterialJob(savedJob.jobId, materialsGenerationSequence, savedJob.startedAt);
+    }
 }
 
 function startSelectedLesson() {
@@ -906,6 +980,16 @@ async function readLearningMaterialFile() {
 }
 
 async function generateMaterialSections() {
+    if (materialsJobSubmitting) return;
+    if (materialsActiveJob && materialsActiveJob.jobId) {
+        const requestId = ++materialsGenerationSequence;
+        const button = document.getElementById("generate-material-lesson-btn");
+        button.disabled = true;
+        button.textContent = "Checking lesson status...";
+        pollMaterialJob(materialsActiveJob.jobId, requestId, materialsActiveJob.startedAt);
+        return;
+    }
+
     const materialsText = materialsTextInput.value.trim();
     if (!materialsText) {
         setFieldError(materialsTextInput, materialsTextErrorEl, "Paste notes or choose a supported text file.");
@@ -918,27 +1002,168 @@ async function generateMaterialSections() {
     }
     const button = document.getElementById("generate-material-lesson-btn");
     const requestId = ++materialsGenerationSequence;
-    button.disabled = true;
-    materialsStatusEl.textContent = "Aureus is identifying the main concepts and creating two or three sections...";
-    try {
-        const generated = await requestLearning("generate_lesson", { materialsText: materialsText });
-        if (requestId !== materialsGenerationSequence || state.currentView !== "materials-view") return;
-        if (!isGeneratedLessonResponse(generated)) {
-            const responseError = new Error("Aureus received incomplete lesson sections.");
-            responseError.code = "ai_invalid_response";
-            throw responseError;
-        }
-        const form = document.getElementById("materials-form-card");
-        if (form) form.hidden = true;
-        showGeneratedSectionOptions(generated, "materials-" + createSessionId(), "generated");
-        materialsStatusEl.textContent = "Choose a section to begin. Your uploaded file itself is not stored by Aureus.";
-    } catch (error) {
-        if (requestId !== materialsGenerationSequence || state.currentView !== "materials-view") return;
-        materialsStatusEl.textContent = learningRequestErrorMessage(error, "Your notes are still in the box.");
-        console.error("Aureus could not generate a lesson from learning material", { code: error.code });
-    } finally {
-        if (requestId === materialsGenerationSequence) button.disabled = false;
+    if (materialsJobPollTimer) {
+        clearTimeout(materialsJobPollTimer);
+        materialsJobPollTimer = null;
     }
+    const submissionId = materialsActiveJob && materialsActiveJob.submissionId
+        ? materialsActiveJob.submissionId
+        : createSessionId();
+    const startedAt = materialsActiveJob && Number.isFinite(materialsActiveJob.startedAt)
+        ? materialsActiveJob.startedAt
+        : Date.now();
+    const stored = saveMaterialsJob({ submissionId: submissionId, jobId: "", startedAt: startedAt });
+    materialsJobSubmitting = true;
+    button.disabled = true;
+    button.textContent = "Starting lesson preparation...";
+    const form = document.getElementById("materials-form-card");
+    if (form) form.setAttribute("aria-busy", "true");
+    materialsStatusEl.textContent = "Aureus is starting lesson preparation. This may take a moment...";
+    if (!stored) {
+        materialsStatusEl.textContent += " Keep this tab open; this browser could not save the job ID for refresh recovery.";
+    }
+    try {
+        const response = await fetch("/api/material-jobs", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ materialsText: materialsText, submissionId: submissionId })
+        });
+        let data;
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw Object.assign(new Error("Aureus couldn't start lesson preparation."), { code: "ai_invalid_response" });
+        }
+        if (!response.ok || !data.jobId) {
+            throw Object.assign(new Error(data && data.error && data.error.message || "Aureus couldn't start lesson preparation."),
+                { code: data && data.error && data.error.code || "queue_unavailable" });
+        }
+        const activeJob = {
+            submissionId: submissionId,
+            jobId: data.jobId,
+            startedAt: startedAt
+        };
+        saveMaterialsJob(activeJob);
+        if (state.currentView !== "materials-view") return;
+        button.textContent = "Preparing lesson...";
+        materialsStatusEl.textContent = "Your material is queued. Aureus is preparing the complete lesson...";
+        pollMaterialJob(data.jobId, materialsGenerationSequence, startedAt);
+    } catch (error) {
+        if (error && (error.code === "bad_request" || error.code === "material_too_large")) {
+            clearMaterialsJob();
+        }
+        console.error("Aureus could not submit material for lesson generation", { code: error && error.code });
+        if (requestId === materialsGenerationSequence && state.currentView === "materials-view") {
+            materialsStatusEl.textContent = learningRequestErrorMessage(error, "Your notes are still in the box. Retrying reuses the same submission ID.");
+            button.disabled = false;
+            button.textContent = "Retry submission safely";
+            if (form) form.setAttribute("aria-busy", "false");
+        }
+    } finally {
+        materialsJobSubmitting = false;
+    }
+}
+
+async function pollMaterialJob(jobId, requestId, startedAt) {
+    const pollSequence = ++materialsJobPollSequence;
+    materialsJobStartedAt = Number.isFinite(startedAt) ? startedAt : Date.now();
+    const button = document.getElementById("generate-material-lesson-btn");
+    const form = document.getElementById("materials-form-card");
+    const maxPollingDurationMs = 10 * 60 * 1000;
+    const pollIntervalMs = 3000;
+
+    async function check() {
+        if (requestId !== materialsGenerationSequence || pollSequence !== materialsJobPollSequence ||
+            state.currentView !== "materials-view") return;
+        if (Date.now() - materialsJobStartedAt >= maxPollingDurationMs) {
+            materialsStatusEl.textContent = "Lesson preparation is taking longer than expected. Your job is still saved; choose Check status again to continue without submitting another job.";
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Check status again";
+            }
+            if (form) form.setAttribute("aria-busy", "false");
+            materialsJobPollTimer = null;
+            return;
+        }
+        let timeout;
+        try {
+            const controller = new AbortController();
+            timeout = setTimeout(function () { controller.abort(); }, 10000);
+            const response = await fetch("/api/material-jobs?jobId=" + encodeURIComponent(jobId), {
+                cache: "no-store",
+                signal: controller.signal
+            });
+            let job;
+            try {
+                job = await response.json();
+            } catch (error) {
+                throw new Error("Aureus couldn't read the lesson preparation status.");
+            }
+            if (!response.ok) throw new Error(job && job.error && job.error.message || "Aureus couldn't check lesson preparation.");
+
+            if (job.status === "completed") {
+                if (!isGeneratedLessonResponse(job.lesson)) {
+                    materialsStatusEl.textContent = "Aureus finished processing but the lesson content was incomplete. Your notes are still in the box; choose Try again to prepare another lesson.";
+                    clearMaterialsJob();
+                    if (button) {
+                        button.disabled = false;
+                        button.textContent = "Try again";
+                    }
+                    if (form) form.setAttribute("aria-busy", "false");
+                    materialsJobPollTimer = null;
+                    return;
+                }
+                if (form) form.hidden = true;
+                showGeneratedSectionOptions(job.lesson, "materials-" + jobId, "generated");
+                materialsStatusEl.textContent = "Your lesson is ready. Choose a section to begin.";
+                clearMaterialsJob();
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = "Analyze and create lesson sections";
+                }
+                if (form) form.setAttribute("aria-busy", "false");
+                materialsJobPollTimer = null;
+                return;
+            }
+            if (job.status === "failed") {
+                materialsStatusEl.textContent = (typeof job.message === "string" && job.message.trim()
+                    ? job.message
+                    : "Aureus couldn't prepare this lesson.") +
+                    " Your notes are still in the box. Review them, then choose Try again.";
+                clearMaterialsJob();
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = "Try again";
+                }
+                if (form) form.setAttribute("aria-busy", "false");
+                materialsJobPollTimer = null;
+                return;
+            }
+            if (job.status === "processing") {
+                materialsStatusEl.textContent = "Processing your material and writing the lesson sections...";
+            } else if (job.status === "queued") {
+                materialsStatusEl.textContent = "Your lesson is queued. Aureus will begin processing it shortly...";
+            } else {
+                throw new Error("Aureus returned an unknown lesson preparation status.");
+            }
+        } catch (error) {
+            if (requestId !== materialsGenerationSequence || pollSequence !== materialsJobPollSequence) return;
+            console.error("Aureus material job status check failed", { errorName: error && error.name });
+            materialsStatusEl.textContent = "Aureus couldn't check the saved job because of a connection problem. It will retry the status check; no new job will be submitted.";
+        } finally {
+            if (timeout) clearTimeout(timeout);
+        }
+        if (requestId === materialsGenerationSequence && pollSequence === materialsJobPollSequence &&
+            state.currentView === "materials-view") {
+            materialsJobPollTimer = setTimeout(check, pollIntervalMs);
+        }
+    }
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Preparing lesson...";
+    }
+    if (form) form.setAttribute("aria-busy", "true");
+    check();
 }
 
 function makePracticeLesson(task, mode) {
@@ -1375,6 +1600,12 @@ const materialsTextErrorEl = document.getElementById("materials-text-error");
 const materialsStatusEl = document.getElementById("materials-status");
 const generatedSectionsEl = document.getElementById("generated-sections");
 const generatedSectionListEl = document.getElementById("generated-section-list");
+const MATERIAL_JOB_STORAGE_PREFIX = "aureus-material-job-v1:";
+let materialsJobPollTimer = null;
+let materialsJobPollSequence = 0;
+let materialsJobStartedAt = 0;
+let materialsActiveJob = null;
+let materialsJobSubmitting = false;
 const liveCoachToggle = document.getElementById("live-coach-toggle");
 const liveCoachFeedbackEl = document.getElementById("live-coach-feedback");
 const voiceSelectEl = document.getElementById("teacher-voice-select");

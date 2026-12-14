@@ -322,7 +322,9 @@ export default async function handler(req, res) {
   const model = process.env.ADAPTION_MODEL || "deepseek-v4-flash";
   const startedAt = Date.now();
   const controller = new AbortController();
-  const timeout = setTimeout(function () { controller.abort(); }, 199000); // 199 seconds, just under the 200-second Adaption timeout
+  const normalQuestion = kind === "question" || kind === "code_submission" || kind === "live_code_coach";
+  const timeoutMs = normalQuestion ? 9000 : kind === "create_practice_task" ? 20000 : 60000;
+  const timeout = setTimeout(function () { controller.abort(); }, timeoutMs);
 
   let upstream;
   let upstreamBody;
